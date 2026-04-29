@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OMSI 2 by Daniu</title>
+
+<style>
+@font-face{
+font-family:"Museo Sans";
+src:url("fonts/MuseoSans-700.woff") format("woff");
+}
+
+:root{
+--bg:#f4f6f8;
+--card:#fff;
+--text:#111;
+}
+
+body.dark{
+--bg:#0f0f0f;
+--card:#1c1c22;
+--text:#fff;
+}
+
+body{
+margin:0;
+font-family:"Museo Sans";
+background:var(--bg);
+color:var(--text);
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+padding:15px;
+background:var(--card);
+position:sticky;
+top:0;
+}
+
+nav a{
+margin:0 10px;
+text-decoration:none;
+color:var(--text);
+font-weight:700;
+}
+
+.card{
+max-width:800px;
+margin:20px auto;
+padding:15px;
+background:var(--card);
+border-radius:12px;
+}
+
+button{
+background:#4f46e5;
+color:white;
+border:none;
+padding:8px;
+border-radius:8px;
+cursor:pointer;
+}
+
+textarea,input{
+width:100%;
+padding:8px;
+margin:5px 0;
+border-radius:8px;
+border:1px solid #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="topbar">
+<div>🚍 OMSI 2 by Daniu</div>
+
+<nav>
+<a href="index.html">Start</a>
+<a href="tutoriale.html">Tutoriale</a>
+<a href="praca.html">Prace</a>
+<a href="repain.ts.html">Repaints</a>
+</nav>
+
+<div>
+<button onclick="toggleTheme()">🌓</button>
+
+<!-- 🔥 POPRAWKA TUTAJ -->
+<button id="adminOffBtn" onclick="logoutAdmin()">🚪 Admin OFF</button>
+</div>
+</div>
+
+<!-- ➕ ADMIN PANEL -->
+<div class="card" id="adminPanel" style="display:none;">
+<h2>➕ Dodaj post</h2>
+
+<input id="title" placeholder="Tytuł">
+<textarea id="text" placeholder="Treść posta"></textarea>
+
+<button onclick="addPost()">Dodaj</button>
+</div>
+
+<!-- 📦 POSTY -->
+<div id="posts"></div>
+
+<script>
+
+/* 🔐 ADMIN */
+let isAdmin = localStorage.getItem("admin") === "true";
+
+/* 🌙 DARK MODE */
+function toggleTheme(){
+document.body.classList.toggle("dark");
+localStorage.setItem("theme",
+document.body.classList.contains("dark") ? "dark":"light"
+);
+}
+
+if(localStorage.getItem("theme")==="dark"){
+document.body.classList.add("dark");
+}
+
+/* 🚪 ADMIN OFF */
+function logoutAdmin(){
+localStorage.removeItem("admin");
+alert("Admin OFF");
+location.reload();
+}
+
+/* 🔐 ADMIN ON (HOTKEY) */
+document.addEventListener("keydown", function(e){
+if(e.ctrlKey && e.shiftKey && e.key.toLowerCase()==="a"){
+let pass = prompt("Hasło admina:");
+if(pass==="1234"){
+localStorage.setItem("admin","true");
+alert("Admin ON");
+location.reload();
+}
+}
+});
+
+/* 📦 DATA */
+let posts = JSON.parse(localStorage.getItem("omsiposts") || "[]");
+
+/* 📌 ADMIN UI */
+if(isAdmin){
+document.getElementById("adminPanel").style.display="block";
+document.getElementById("adminOffBtn").style.display="inline-block";
+}else{
+document.getElementById("adminOffBtn").style.display="none";
+}
+
+/* 💾 SAVE */
+function save(){
+localStorage.setItem("omsiposts", JSON.stringify(posts));
+}
+
+/* ➕ ADD POST */
+function addPost(){
+posts.push({
+title:document.getElementById("title").value,
+text:document.getElementById("text").value
+});
+
+save();
+render();
+}
+
+/* 🗑 DELETE POST */
+function deletePost(i){
+posts.splice(i,1);
+save();
+render();
+}
+
+/* 📺 RENDER */
+function render(){
+let container = document.getElementById("posts");
+container.innerHTML="";
+
+posts.forEach((p,i)=>{
+container.innerHTML+=`
+<div class="card">
+
+<h2>${p.title}</h2>
+<p>${p.text}</p>
+
+${isAdmin ? `<button onclick="deletePost(${i})">🗑 Usuń</button>` : ""}
+
+</div>
+`;
+});
+}
+
+render();
+
+</script>
+
+</body>
+</html>
