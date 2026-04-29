@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Repaints by Daniu</title>
+
+<style>
+@font-face{
+font-family:"Museo Sans";
+src:url("fonts/MuseoSans-700.woff") format("woff");
+}
+
+:root{
+--bg:#f4f6f8;
+--card:#fff;
+--text:#111;
+}
+
+body.dark{
+--bg:#0f0f0f;
+--card:#1c1c22;
+--text:#fff;
+}
+
+body{
+margin:0;
+font-family:"Museo Sans";
+background:var(--bg);
+color:var(--text);
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:15px;
+background:var(--card);
+position:sticky;
+top:0;
+}
+
+nav{
+display:flex;
+gap:15px;
+}
+
+nav a{
+text-decoration:none;
+color:var(--text);
+font-weight:700;
+}
+
+.card{
+max-width:900px;
+margin:20px auto;
+padding:15px;
+background:var(--card);
+border-radius:12px;
+}
+
+.gallery{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+gap:10px;
+}
+
+.gallery img{
+width:100%;
+border-radius:10px;
+}
+
+input,textarea{
+width:100%;
+padding:8px;
+margin:5px 0;
+border-radius:8px;
+border:1px solid #ccc;
+}
+
+button{
+background:#4f46e5;
+color:white;
+border:none;
+padding:8px 10px;
+border-radius:8px;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+<div>🚍 OMSI 2 by Daniu</div>
+
+<nav>
+<a href="index.html">Start</a>
+<a href="tutoriale.html">Tutoriale</a>
+<a href="praca.html">Prace</a>
+<a href="repain.ts.html">Repaints</a>
+</nav>
+
+<div>
+<button onclick="toggleTheme()">🌓</button>
+<button onclick="logoutAdmin()">🚪</button>
+</div>
+</div>
+
+<!-- ADMIN -->
+<div class="card" id="adminPanel" style="display:none;">
+<h2>➕ Dodaj repaint</h2>
+
+<input id="title" placeholder="Tytuł repaintu">
+<textarea id="desc" placeholder="Opis"></textarea>
+
+<p>📷 Dodaj zdjęcia:</p>
+<input type="file" id="img1">
+<input type="file" id="img2">
+<input type="file" id="img3">
+
+<button onclick="addRepaint()">Dodaj</button>
+</div>
+
+<!-- LISTA -->
+<div id="list"></div>
+
+<script>
+
+/* 🔐 ADMIN */
+let isAdmin = localStorage.getItem("admin") === "true";
+
+/* 📦 DATA */
+let repaints = JSON.parse(localStorage.getItem("omsi_repaints") || "[]");
+
+/* 🌙 THEME */
+function toggleTheme(){
+document.body.classList.toggle("dark");
+localStorage.setItem("theme",
+document.body.classList.contains("dark") ? "dark":"light"
+);
+}
+
+if(localStorage.getItem("theme")==="dark"){
+document.body.classList.add("dark");
+}
+
+/* 🚪 ADMIN OFF */
+function logoutAdmin(){
+localStorage.removeItem("admin");
+alert("Admin OFF");
+location.reload();
+}
+
+/* 🔐 ADMIN ON */
+document.addEventListener("keydown", function(e){
+if(e.ctrlKey && e.shiftKey && e.key.toLowerCase()==="a"){
+let pass = prompt("Hasło admina:");
+if(pass==="1234"){
+localStorage.setItem("admin","true");
+alert("Admin ON");
+location.reload();
+}
+}
+});
+
+/* 📌 ADMIN UI */
+if(isAdmin){
+document.getElementById("adminPanel").style.display="block";
+}
+
+/* 💾 SAVE */
+function save(){
+localStorage.setItem("omsi_repaints", JSON.stringify(repaints));
+}
+
+/* 📷 BASE64 */
+function toBase64(file){
+return new Promise((resolve)=>{
+let reader = new FileReader();
+reader.onload = ()=> resolve(reader.result);
+reader.readAsDataURL(file);
+});
+}
+
+/* ➕ ADD */
+async function addRepaint(){
+
+let imgs = [];
+
+if(img1.files[0]) imgs.push(await toBase64(img1.files[0]));
+if(img2.files[0]) imgs.push(await toBase64(img2.files[0]));
+if(img3.files[0]) imgs.push(await toBase64(img3.files[0]));
+
+repaints.push({
+title:title.value,
+desc:desc.value,
+imgs:imgs
+});
+
+save();
+render();
+}
+
+/* 🗑 DELETE */
+function deleteRepaint(i){
+repaints.splice(i,1);
+save();
+render();
+}
+
+/* 📺 RENDER */
+function render(){
+let list = document.getElementById("list");
+list.innerHTML="";
+
+repaints.forEach((r,i)=>{
+
+list.innerHTML+=`
+<div class="card">
+
+<h2>${r.title}</h2>
+<p>${r.desc}</p>
+
+<div class="gallery">
+${(r.imgs || []).map(img=>`<img src="${img}">`).join("")}
+</div>
+
+${isAdmin ? `<br><button onclick="deleteRepaint(${i})">🗑 Usuń</button>` : ""}
+</div>
+`;
+});
+}
+
+render();
+
+</script>
+
+</body>
+</html>
